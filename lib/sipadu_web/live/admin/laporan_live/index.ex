@@ -38,6 +38,35 @@ defmodule SipaduWeb.Admin.LaporanLive.Index do
   end
 
   @impl true
+  def handle_event("delete", %{"id" => id}, socket) do
+    laporan = Pengaduan.get_laporan!(id)
+
+    case Pengaduan.delete_laporan(laporan) do
+      {:ok, deleted_laporan} ->
+        all_laporan = Pengaduan.list_laporan()
+        status = socket.assigns.selected_status
+
+        filtered_laporan =
+          if status == "Semua" do
+            all_laporan
+          else
+            Enum.filter(all_laporan, fn lap -> lap.status == status end)
+          end
+
+        socket =
+          socket
+          |> put_flash(:info, "Laporan berhasil dihapus.")
+          |> assign(laporan_empty?: filtered_laporan == [])
+          |> stream_delete(:laporan_list, deleted_laporan)
+
+        {:noreply, socket}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Gagal menghapus laporan.")}
+    end
+  end
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div class="max-w-7xl mx-auto pb-12">
@@ -62,7 +91,7 @@ defmodule SipaduWeb.Admin.LaporanLive.Index do
           </div>
         </div>
       </div>
-      
+
     <!-- Filter Tabs / Segmented Control -->
       <div class="mb-8">
         <div class="inline-flex bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/60 overflow-x-auto max-w-full hide-scrollbar">
@@ -83,7 +112,7 @@ defmodule SipaduWeb.Admin.LaporanLive.Index do
           <% end %>
         </div>
       </div>
-      
+
     <!-- Laporan Table Card -->
       <div class="bg-white rounded-3xl shadow-[0_2px_20px_rgb(0,0,0,0.04)] border border-slate-100 overflow-hidden">
         <div class="overflow-x-auto">
@@ -112,15 +141,14 @@ defmodule SipaduWeb.Admin.LaporanLive.Index do
                   </div>
                 </td>
               </tr>
-              
+
     <!-- Data Rows -->
               <tr
                 :for={{id, lap} <- @streams.laporan_list}
                 id={id}
-                phx-click={JS.navigate(~p"/admin/laporan/#{lap.id}")}
                 class="hover:bg-blue-50/50 transition-colors duration-200 group cursor-pointer relative"
               >
-                <td class="px-8 py-6 whitespace-nowrap">
+                <td phx-click={JS.navigate(~p"/admin/laporan/#{lap.id}")} class="px-8 py-6 whitespace-nowrap">
                   <div class="flex items-center gap-3">
                     <div class="p-2.5 rounded-xl bg-blue-50 text-blue-600 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-sm">
                       <.icon name="hero-calendar" class="w-5 h-5" />
@@ -135,7 +163,7 @@ defmodule SipaduWeb.Admin.LaporanLive.Index do
                     </div>
                   </div>
                 </td>
-                <td class="px-8 py-6 whitespace-nowrap">
+                <td phx-click={JS.navigate(~p"/admin/laporan/#{lap.id}")} class="px-8 py-6 whitespace-nowrap">
                   <div class="text-sm font-extrabold text-slate-900 mb-0.5">{lap.nama}</div>
                   <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
                     {lap.nim_nip}
@@ -151,7 +179,7 @@ defmodule SipaduWeb.Admin.LaporanLive.Index do
                     </span>
                   </div>
                 </td>
-                <td class="px-8 py-6">
+                <td phx-click={JS.navigate(~p"/admin/laporan/#{lap.id}")} class="px-8 py-6">
                   <span class="inline-block bg-slate-100 text-slate-600 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md mb-2 border border-slate-200/60 shadow-sm group-hover:bg-white group-hover:border-slate-300 transition-colors">
                     {lap.kategori}
                   </span>
@@ -159,15 +187,12 @@ defmodule SipaduWeb.Admin.LaporanLive.Index do
                     {lap.judul_laporan}
                   </p>
                 </td>
-                <td class="px-8 py-6 whitespace-nowrap text-center">
+                <td phx-click={JS.navigate(~p"/admin/laporan/#{lap.id}")} class="px-8 py-6 whitespace-nowrap text-center">
                   <.status_badge status={lap.status} />
                 </td>
                 <td class="px-8 py-6 whitespace-nowrap text-right">
                   <div class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-100/50 rounded-xl transition-all inline-flex items-center justify-center">
-                    <.icon
-                      name="hero-arrow-right"
-                      class="w-5 h-5 group-hover:translate-x-1 transition-transform"
-                    />
+                    <.icon name="hero-arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </td>
               </tr>

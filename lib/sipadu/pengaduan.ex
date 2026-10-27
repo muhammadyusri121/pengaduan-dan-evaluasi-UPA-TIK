@@ -56,6 +56,13 @@ defmodule Sipadu.Pengaduan do
     Laporan.changeset(laporan, attrs)
   end
 
+  @doc """
+  Menghapus laporan pengaduan.
+  """
+  def delete_laporan(%Laporan{} = laporan) do
+    Repo.delete(laporan)
+  end
+
   # === Kategori Permasalahan ===
   alias Sipadu.Pengaduan.KategoriPermasalahan
 

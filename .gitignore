@@ -36,3 +36,8 @@ npm-debug.log
 /assets/node_modules/
 
 .env
+
+# Draw.io files and folders
+*.drawio
+*.drawio.bkp
+/drawio/
