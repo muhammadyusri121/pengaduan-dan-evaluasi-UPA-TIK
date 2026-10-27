@@ -99,19 +99,29 @@
               </div>
             </div>
           <% else %>
-            <.link
-              href={~p"/login"}
-              class="bg-slate-900 text-white text-sm font-semibold px-5 md:px-7 py-2 md:py-2.5 rounded-full hover:bg-blue-600 hover:shadow-[0_8px_20px_rgb(37,99,235,0.25)] hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
-            >
-              Masuk
-            </.link>
+            <%= if assigns[:conn] && @conn.request_path == "/login" do %>
+              <.link
+                href={~p"/"}
+                class="flex items-center gap-2 text-slate-600 hover:text-blue-600 text-sm font-semibold px-4 py-2 rounded-full hover:bg-slate-100/80 transition-all border border-slate-200/60"
+              >
+                <.icon name="hero-arrow-left" class="w-4 h-4" />
+                <span>Kembali ke Beranda</span>
+              </.link>
+            <% else %>
+              <.link
+                href={~p"/login"}
+                class="bg-slate-900 text-white text-sm font-semibold px-5 md:px-7 py-2 md:py-2.5 rounded-full hover:bg-blue-600 hover:shadow-[0_8px_20px_rgb(37,99,235,0.25)] hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
+              >
+                Masuk
+              </.link>
+            <% end %>
           <% end %>
         </div>
       </div>
     </header>
 
-    <div class="flex-grow">
-      <div class="fixed top-24 right-4 sm:top-28 sm:right-6 z-[60] flex flex-col gap-3">
+    <div class="flex-grow flex flex-col">
+      <div class="fixed top-20 sm:top-24 right-4 sm:right-6 z-[100] flex flex-col gap-3 pointer-events-none">
         <.flash kind={:info} title="Informasi" flash={@flash} />
         <.flash kind={:error} title="Gagal!" flash={@flash} />
       </div>
@@ -152,7 +162,10 @@
                 </div>
 
                 <div class="mt-4 text-center sm:ml-4 sm:mt-0 sm:text-left flex-1">
-                  <h3 class="text-xl font-extrabold leading-6 text-slate-900" id="logout-modal-title">
+                  <h3
+                    class="text-xl font-extrabold leading-6 text-slate-900"
+                    id="logout-modal-title"
+                  >
                     Konfirmasi Keluar
                   </h3>
                   <div class="mt-3">

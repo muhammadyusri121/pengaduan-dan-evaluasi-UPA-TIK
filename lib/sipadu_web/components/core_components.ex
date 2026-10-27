@@ -56,25 +56,47 @@ defmodule SipaduWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class={[
+        "pointer-events-auto w-80 sm:w-96 max-w-[calc(100vw-2rem)] p-4 rounded-2xl shadow-[0_12px_36px_rgb(0,0,0,0.12)] border backdrop-blur-xl transition-all duration-300 flex items-start gap-3.5 group cursor-pointer",
+        @kind == :error &&
+          "bg-white/95 border-rose-200 text-slate-800 ring-1 ring-rose-500/10 hover:border-rose-300 hover:shadow-[0_12px_36px_rgb(244,63,94,0.15)]",
+        @kind == :info &&
+          "bg-white/95 border-blue-200 text-slate-800 ring-1 ring-blue-500/10 hover:border-blue-300 hover:shadow-[0_12px_36px_rgb(59,130,246,0.15)]"
+      ]}
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "p-2.5 rounded-xl shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-sm",
+        @kind == :error && "bg-rose-50 text-rose-600 border border-rose-100",
+        @kind == :info && "bg-blue-50 text-blue-600 border border-blue-100"
       ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
-          <p :if={@title} class="font-semibold">{@title}</p>
-          <p>{msg}</p>
-        </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
-        </button>
+        <.icon :if={@kind == :info} name="hero-information-circle" class="w-5 h-5" />
+        <.icon :if={@kind == :error} name="hero-exclamation-triangle" class="w-5 h-5" />
       </div>
+
+      <div class="flex-1 min-w-0 pt-0.5">
+        <p
+          :if={@title}
+          class={[
+            "text-sm font-extrabold tracking-tight mb-0.5 flex items-center gap-1.5",
+            @kind == :error && "text-rose-950",
+            @kind == :info && "text-blue-950"
+          ]}
+        >
+          {@title}
+        </p>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium break-words">
+          {msg}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition-colors shrink-0 cursor-pointer self-start ml-1"
+        aria-label={gettext("close")}
+      >
+        <.icon name="hero-x-mark" class="w-4 h-4" />
+      </button>
     </div>
     """
   end
